@@ -3,850 +3,545 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111215">
-<title>VIGA Construction Group — From Ground to Skyline</title>
+<meta name="theme-color" content="#13161a">
+<title>VIGA Construction Group</title>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-:root{
-  color-scheme:light;--ink:#111215;--steel:#2a2d34;
-  --orange:#ff5a1f;--white:#f4f4f6;--muted:#bcc1ca;
-  --g:clamp(16px,5vw,84px);--mono:ui-monospace,Consolas,monospace;
-}
+:root{--orange:#ff591f;--ink:#14171b;--paper:#e9edf0;--pad:clamp(18px,5vw,78px);--mono:ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;overflow-x:clip;color:var(--ink);font-family:Arial,Helvetica,sans-serif;
-  background:radial-gradient(ellipse at 60% 24%,#fafbfd,#d3dfe7 85%) fixed}
-h1,h2,h3,p,figure{margin:0}
-a{color:inherit;text-decoration:none}
+body{margin:0;background:var(--ink);color:var(--ink);font-family:Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+a{color:inherit}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
-[hidden]{display:none!important}
-#viga-webgl{position:fixed;inset:0;z-index:1;pointer-events:none;display:block;width:100%;height:100%}
-header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;
-  align-items:center;gap:12px;padding:12px var(--g);background:#f4f4f6ed;
-  border-bottom:1px solid #11121524;backdrop-filter:blur(12px)}
-header strong{font-size:24px;font-weight:900;letter-spacing:-.09em}
-nav{display:flex;gap:clamp(10px,2.5vw,30px)}
-nav a:hover,.accent{color:#a8320b}
-.label{font:700 clamp(10px,1vw,12px)/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase}
-.chapter{position:relative}
-#home{height:190vh;height:190svh}
-#haul{height:410vh;height:410svh}
-#build{height:480vh;height:480svh}
-.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;z-index:2}
-.hero,.haul-top,.tower,.viewport{background:transparent}
-.viewport{position:absolute;inset:0;pointer-events:none}
-.kicker{position:absolute;top:max(66px,14%);left:var(--g);border-left:3px solid var(--orange);padding-left:10px}
-.logo{position:absolute;top:48%;left:50%;transform:translate(-50%,-38%);text-align:center;
-  white-space:nowrap;pointer-events:none}
-.word{display:block;font:900 min(27vw,30vh,330px)/.82 Arial,Helvetica,sans-serif;
-  letter-spacing:-.09em;padding-right:.07em}
-.slot{display:inline-block;position:relative;width:.29em;height:.71em;
-  margin:0 .05em 0 .06em;vertical-align:baseline;letter-spacing:0}
-.slot::before{content:"I";position:absolute;inset:0;color:var(--orange);line-height:.71}
-.crane-ready .slot::before{visibility:hidden}
-.sub{display:block;font-size:clamp(11px,2.4vw,32px);font-weight:900;
-  letter-spacing:.23em;text-transform:uppercase;margin-top:.8rem}
-.hero-end{position:absolute;inset:auto var(--g) 6%;display:flex;justify-content:space-between;
-  align-items:end;gap:12px}
-.hero-end p,.tower-copy p:not(.label){max-width:34ch;line-height:1.5}
-.cta{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;
-  border:1px solid currentColor;background:var(--ink);color:var(--white)}
-.cta:hover{color:var(--orange)}
-.haul-top,.road{position:relative;height:50vh;height:50svh}
-.haul-title{position:absolute;top:max(59px,13%);left:var(--g);pointer-events:none}
-.haul-title h2,.tower h2{font-size:clamp(30px,7vw,104px);line-height:.91;letter-spacing:-.075em}
-.road{overflow:hidden;background:var(--ink);color:var(--white);border-top:2px solid var(--orange)}
-.track{display:flex;width:max-content;height:100%;gap:clamp(12px,2vw,28px);
-  padding:clamp(10px,2vh,22px) var(--g) clamp(34px,7vh,66px);will-change:transform}
-.card{display:grid;align-content:space-between;gap:6px;width:clamp(220px,38vw,520px);
-  padding:clamp(10px,2vw,27px);border:1px solid #fff3;background:linear-gradient(135deg,#343842,#22242a)}
-.card h3{font-size:clamp(19px,3.3vw,48px);line-height:.97;letter-spacing:-.045em}
-.card p{font-size:clamp(12px,1.2vw,16px);color:var(--muted)}
-.readout{position:absolute;inset:auto var(--g) 3%;display:flex;align-items:center;gap:12px}
-.rail{flex:1;height:2px;background:#fff3}
-.rail i{display:block;height:100%;background:var(--orange);transform-origin:left}
-#blackout{position:fixed;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none}
-.build{background:#15171d;color:var(--white)}
-#stages,.stage{position:absolute;inset:0}
-.stage{width:100%;height:100%}
-.stage svg{display:block;width:100%;height:100%}
-.build-title{position:absolute;top:max(62px,12%);left:var(--g)}
-#day{display:block;font:900 clamp(60px,13vw,180px)/.98 var(--mono);letter-spacing:-.10em;
-  font-variant-numeric:tabular-nums}
-.build-title h2{font-size:clamp(16px,2.5vw,30px)}
-.build .accent,.phases .done span{color:var(--orange)}
-.phases{position:absolute;inset:auto var(--g) 5%;display:grid;grid-template-columns:repeat(4,1fr);
-  gap:8px;list-style:none;padding:0;margin:0}
-.phases li{display:grid;gap:4px;padding:9px;border:1px solid #fff3;background:#20232c}
-.phases li.done{border-color:var(--orange)}
-.tower{position:relative;z-index:2;display:grid;grid-template-columns:minmax(220px,.8fr) 1.2fr;
-  align-items:center;gap:12px;min-height:100svh;padding:68px var(--g) 28px}
-.tower h2{margin:14px 0}
-.tower-view{position:relative;height:min(78svh,900px);min-height:350px}
-.floor{position:absolute;z-index:2;border:0;background:transparent;padding:0;touch-action:manipulation}
-#hud{position:absolute;z-index:3;pointer-events:none;width:max-content;max-width:100%;
-  padding:7px 9px;border:1px solid var(--orange);background:#15171ded;color:var(--white)}
-#floor-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-.tower-ready #floor-list{display:none}
-html:not(.tower-ready) .tower-view{display:none}
-footer{position:relative;z-index:2;display:flex;justify-content:space-between;gap:12px;
-  padding:18px var(--g);background:var(--ink);color:var(--white)}
-dialog{color-scheme:dark;width:min(680px,calc(100% - 24px));max-height:calc(100dvh - 24px);
-  padding:clamp(14px,3vw,28px);color:var(--white);background:#22252ded;
-  border:1px solid #fff5;border-radius:12px;box-shadow:0 25px 90px #0008;backdrop-filter:blur(18px)}
-dialog::backdrop{background:#08090ba8}
-.dialog-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
-.dialog-head h2{margin:4px 0 12px}
-#plan svg{display:block;width:100%;max-height:215px}
-figcaption,.note,#form-status{font-size:13px;color:var(--muted);margin:6px 0}
-form{display:grid;gap:8px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-form label{display:grid;gap:4px;font-size:13px}
-input,textarea{width:100%;min-width:0;padding:8px;color:var(--white);background:var(--ink);border:1px solid #fff5}
-textarea{min-height:60px;resize:vertical}
-form button{justify-self:start}
+:focus-visible{outline:3px solid #337cff;outline-offset:5px}
+.mono{font:700 clamp(10px,1vw,13px)/1.55 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+header{position:fixed;z-index:10;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px var(--pad);background:#14171bec;color:white;border-bottom:1px solid #ffffff26}
+header a{text-decoration:none}
+.brand{font-weight:900;font-size:22px;letter-spacing:-.08em}
+.brand b{color:var(--orange)}
+nav{display:flex;gap:clamp(12px,3vw,38px)}
+.panel{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;padding:calc(64px + 4vh) var(--pad) 36px;overflow:hidden}
+.kicker{display:flex;gap:10px;align-items:center;position:relative;z-index:2}
+.kicker::before{content:"";width:24px;height:2px;background:currentColor}
+canvas{display:block;width:100%;height:100%}
+.view{position:absolute;inset:0;pointer-events:none}
+.title{font-size:clamp(48px,11vw,176px);line-height:.77;letter-spacing:-.09em;font-weight:950}
+.button{display:inline-block;padding:13px 17px;border:1px solid var(--ink);background:var(--ink);color:white;text-decoration:none}
+.button:hover{background:white;color:var(--ink)}
+#intro{position:fixed;z-index:20;inset:0;display:grid;place-items:center;background:#111317;color:white;pointer-events:none;animation:reveal 1.35s .25s both}
+.intro-mark{position:relative;font-size:clamp(76px,19vw,270px);font-weight:950;letter-spacing:-.09em;animation:lower 1.2s both}
+.intro-mark::before{content:"";position:absolute;bottom:79%;left:53%;height:55vh;width:1px;background:#ffffff80}
+@keyframes lower{from{transform:translateY(-23vh)}to{transform:translateY(0)}}
+@keyframes reveal{0%,56%{opacity:1}100%{opacity:0;visibility:hidden}}
+#home{background:radial-gradient(ellipse at 58% 28%,#fff,#e4eaee 59%,#aebdc8)}
+.logo{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;z-index:1}
+.word{font-size:min(28vw,34vh,360px);font-weight:950;line-height:.8;letter-spacing:-.085em;padding-right:.08em}
+.slot{display:inline-block;width:.24em;height:.72em;margin:0 .05em;letter-spacing:0;vertical-align:baseline;color:var(--orange);line-height:.72}
+.has-hero .slot{color:transparent}
+#crane{z-index:2}
+.sub{font-size:clamp(10px,2vw,25px);font-weight:900;letter-spacing:.27em;margin-top:15px}
+.hero-foot{position:absolute;z-index:3;bottom:5%;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:end;gap:18px}
+.scroll-scene{height:290vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;min-height:0}
+#haul .pin{background:linear-gradient(#edf0f2,#aebac3)}
+#truck{bottom:25%}
+.haul-title{position:relative;z-index:2;font-size:clamp(32px,6vw,100px);letter-spacing:-.075em;margin-top:12px;pointer-events:none}
+.road{position:absolute;inset:auto 0 0;height:27%;background-color:#171c24;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:24px 24px;border-top:2px solid var(--orange);color:white;padding:12px var(--pad);overflow:hidden}
+.track{display:flex;gap:10px;width:max-content;height:calc(100% - 30px)}
+.card{width:clamp(170px,30vw,380px);padding:clamp(8px,1.7vw,22px);border:1px solid #ffffff4d;background:#1c2630dd;display:grid;align-content:space-between}
+.card b{font-size:clamp(15px,2.3vw,34px);letter-spacing:-.04em}
+.readout{margin-top:8px;color:#ff9a73}
+#portal{position:absolute;z-index:4;inset:0;overflow:hidden;opacity:0;pointer-events:none;background:linear-gradient(#182433,#644b53 64%,#20252a 65%);--door:0;--zoom:1}
+.portal-frame{position:absolute;left:50%;top:49%;width:76%;height:77%;border:clamp(14px,3.5vw,58px) solid #3b4147;box-shadow:0 0 0 120vmax #15191e,inset 0 0 32px #000;transform:translate(-50%,-50%) scale(var(--zoom));perspective:900px}
+.door{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#2a3037 0 13px,#424a52 14px 17px);border:3px solid #535d65;backface-visibility:hidden}
+.door:first-child{left:0;transform-origin:left;transform:rotateY(calc(var(--door)*-103deg))}
+.door:last-child{right:0;transform-origin:right;transform:rotateY(calc(var(--door)*103deg))}
+#build .pin{background:linear-gradient(#182433,#644b53 64%,#20252a 65%);color:white}
+.build-copy{position:relative;z-index:2;pointer-events:none}
+.day{display:block;color:#ff885b;font:900 clamp(48px,10vw,145px)/1 var(--mono);letter-spacing:-.1em}
+.phase{font-size:clamp(17px,3vw,46px);letter-spacing:-.035em}
+#city{left:12%}
+.strip{position:absolute;z-index:2;bottom:5%;left:var(--pad);right:var(--pad);display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.strip span{padding:8px;border-top:2px solid #ffffff40;background:#11171ec9;color:#ccc}
+.strip .done{border-color:var(--orange);color:white}
+#interior{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(105deg,#0e141cf5,#18273618 83%),repeating-linear-gradient(90deg,#364858 0 8%,#9aa8aa 8.3% 8.7%,#29343e 9% 18%);color:white}
+#interior .title{max-width:8ch;position:relative;z-index:2}
+#worker{left:33%}
+#lift,#concrete,#contact{background:var(--orange)}
+#lift .title,#contact .title{position:absolute;left:var(--pad);top:34%;z-index:2;max-width:8ch;pointer-events:none}
+#loader,#hook{left:39%;top:7%}
+#concrete{display:grid;grid-template-columns:1.15fr .85fr .58fr;align-items:center;gap:18px}
+#concrete .kicker{position:absolute;left:var(--pad);top:calc(64px + 4vh)}
+#concrete .title{font-size:clamp(36px,7.5vw,115px)}
+.tower-window{height:67vh;position:relative;background:linear-gradient(#d8e0e6,#787f8c 75%,#343c44 76%);border:1px solid #14171b80}
+.log{border-top:2px solid;border-bottom:1px solid;padding:12px 0}
+.log p+p{margin-top:9px}
+#steel{background-color:#13273b;background-image:linear-gradient(#b5d5f619 1px,transparent 1px),linear-gradient(90deg,#b5d5f619 1px,transparent 1px);background-size:32px 32px;color:#edf5ff;display:grid;align-content:space-between}
+.blueprint{display:grid;grid-template-columns:1fr 1fr 1fr;gap:25px;align-items:center;margin:auto 0}
+.blueprint svg{width:100%;color:#d0e4f7}
+.blueprint .title{font-size:clamp(32px,6vw,94px)}
+#contact .title{font-size:clamp(40px,8vw,126px);max-width:9ch}
+.contact-foot{position:absolute;z-index:3;bottom:9%;right:var(--pad);width:48%;text-align:center}
+footer{padding:20px var(--pad);display:flex;justify-content:space-between;color:white}
+dialog{width:min(520px,calc(100% - 32px));border:1px solid #777;background:#f2f4f6;padding:24px}
+dialog::backdrop{background:#000a}
+form{display:grid;gap:12px;margin-top:16px}
+label{display:grid;gap:4px}
+input,textarea{width:100%;padding:8px;border:1px solid #888}
+textarea{min-height:96px;resize:vertical}
 @media(max-width:650px){
-  .hero-end{align-items:start;flex-direction:column}
-  .tower{grid-template-columns:1fr}.tower-view{height:62svh;min-height:290px}
-  .phases{grid-template-columns:1fr 1fr}.phases li{padding:6px}
-  #stages{inset:12% -12% 10%}
+ .hero-foot{align-items:start;flex-direction:column}
+ #truck{top:8%} #city{left:0;top:15%}
+ .strip{grid-template-columns:1fr 1fr}
+ #concrete{grid-template-columns:1fr 1fr;padding-top:130px}
+ #concrete .title{grid-column:1/-1}
+ .tower-window{height:49vh}
+ #loader,#hook{left:10%;top:30%}
+ #lift .title,#contact .title{top:24%}
+ .contact-foot{width:auto}
+ .blueprint{grid-template-columns:1fr 1fr}
+ .blueprint .title{grid-column:1/-1;grid-row:1}
 }
-@media(max-height:490px) and (orientation:landscape){
-  .haul-title h2{font-size:26px}.card h3{font-size:20px}.card p{font-size:11px}
-  #day{font-size:55px}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ #intro{display:none}
+ .scroll-scene{height:195vh}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="intro-mark">VIGA</div></div>
 <header>
-  <a href="#home" aria-label="VIGA home"><strong>V<span class="accent">I</span>GA.</strong></a>
-  <nav class="label" aria-label="Main navigation">
-    <a href="#haul">Logistics</a><a href="#build">Timeline</a><a href="#tower">Tower</a>
+  <a class="brand" href="#home">V<b>I</b>GA.</a>
+  <nav class="mono" aria-label="Main navigation">
+    <a href="#haul">Logistics</a><a href="#build">Build</a><a href="#contact">Contact</a>
   </nav>
 </header>
 
 <main>
-  <section id="home" class="chapter" aria-labelledby="hero-title">
-    <div class="pin hero">
-      <div class="viewport" id="hero-view" aria-hidden="true"></div>
-      <p class="kicker label"><span class="accent">01 / 04</span><br>Structural works</p>
-      <h1 class="logo" id="hero-title" aria-label="VIGA Construction Group">
-        <span class="word" aria-hidden="true">V<span class="slot"></span>GA</span>
-        <span class="sub" aria-hidden="true">Construction Group</span>
-      </h1>
-      <div class="hero-end">
-        <p>From the first lift to the final inspection. Follow the making of a tower.</p>
-        <a class="cta label" href="#haul">Enter the site ↓</a>
-      </div>
-    </div>
-  </section>
+<section class="panel" id="home">
+  <p class="kicker mono">01 / 08 · Construction Group</p>
+  <h1 class="logo" aria-label="VIGA Construction Group">
+    <span class="word" aria-hidden="true">V<span class="slot">I</span>GA</span><br>
+    <span class="sub" aria-hidden="true">Construction Group</span>
+  </h1>
+  <div class="view" id="crane" aria-hidden="true"></div>
+  <div class="hero-foot"><p class="mono">From the first lift<br>to the finished skyline</p><a class="button mono" href="#haul">Enter the site ↓</a></div>
+</section>
 
-  <section id="haul" class="chapter" aria-labelledby="haul-title">
-    <div class="pin">
-      <div class="haul-top">
-        <div class="viewport" id="truck-view" aria-hidden="true"></div>
-        <div class="haul-title">
-          <p class="label accent">02 / 04 · Site logistics</p>
-          <h2 id="haul-title">The haul road.</h2>
-        </div>
+<section id="haul" class="scroll-scene">
+  <div class="panel pin">
+    <p class="kicker mono">02 / 08 · Site Logistics</p>
+    <h2 class="haul-title">THE HAUL ROAD.</h2>
+    <div class="view" id="truck" aria-hidden="true"></div>
+    <div class="road">
+      <div class="track">
+        <div class="card"><span class="mono">01 / Access</span><b>Prepare the site.</b></div>
+        <div class="card"><span class="mono">02 / Groundworks</span><b>Build below grade.</b></div>
+        <div class="card"><span class="mono">03 / Structure</span><b>Raise the core.</b></div>
+        <div class="card"><span class="mono">04 / Envelope</span><b>Close the shell.</b></div>
+        <div class="card"><span class="mono">05 / Handover</span><b>Open the doors.</b></div>
       </div>
-      <div class="road">
-        <div class="track">
-          <article class="card"><span class="label">01 · Site preparation</span><h3>Make room to build.</h3><p>Survey the footprint, establish access and stage the excavation.</p></article>
-          <article class="card"><span class="label">02 · Groundworks</span><h3>Build below grade.</h3><p>Coordinate retaining works, reinforcement and concrete deliveries.</p></article>
-          <article class="card"><span class="label">03 · Structure</span><h3>Raise the steel core.</h3><p>Sequence steel deliveries around crane picks and erection zones.</p></article>
-          <article class="card"><span class="label">04 · Envelope</span><h3>Close the weather line.</h3><p>Install curtain-wall units as each level becomes ready.</p></article>
-          <article class="card"><span class="label">05 · Commissioning</span><h3>Ready for handover.</h3><p>Test building systems and close out the final inspections.</p></article>
-        </div>
-        <div class="readout label">
-          <span id="haul-state">Haul in progress</span>
-          <span class="rail" aria-hidden="true"><i id="meter"></i></span>
-          <span id="distance">000.0 m</span>
-        </div>
-      </div>
+      <p class="readout mono" id="distance">000.0 m · Haul in progress</p>
     </div>
-  </section>
+    <div id="portal" aria-hidden="true">
+      <div class="view" id="portal-city"></div>
+      <div class="portal-frame"><div class="door"></div><div class="door"></div></div>
+    </div>
+  </div>
+</section>
 
-  <section id="build" class="chapter" aria-labelledby="stage-name">
-    <div class="pin build">
-      <div id="stages" aria-hidden="true"></div>
-      <div class="build-title">
-        <p class="label accent">03 / 04 · Construction timelapse</p>
-        <span class="label">Day</span><output id="day" aria-live="off">001</output>
-        <h2 id="stage-name">Excavation</h2>
-      </div>
-      <ol class="phases" aria-label="Construction milestones">
-        <li data-day="1"><span class="label">Day 001</span><b>Foundation</b></li>
-        <li data-day="180"><span class="label">Day 180</span><b>Steel Core</b></li>
-        <li data-day="420"><span class="label">Day 420</span><b>Curtain Wall</b></li>
-        <li data-day="640"><span class="label">Day 640</span><b>Handover</b></li>
-      </ol>
+<section id="build" class="scroll-scene">
+  <div class="panel pin">
+    <div class="view" id="city" aria-hidden="true"></div>
+    <div class="build-copy">
+      <p class="kicker mono">03 / 08 · Construction timelapse</p>
+      <p class="mono">Day</p><output class="day" id="day">001</output>
+      <h2 class="phase" id="phase">Foundation</h2>
     </div>
-  </section>
+    <div class="strip mono">
+      <span data-day="1">001 / Foundation</span><span data-day="180">180 / Steel</span>
+      <span data-day="420">420 / Facade</span><span data-day="640">640 / Handover</span>
+    </div>
+  </div>
+</section>
 
-  <section id="tower" class="tower" aria-labelledby="tower-title">
-    <div class="tower-copy">
-      <p class="label accent">04 / 04 · Level directory</p>
-      <h2 id="tower-title">Find your<br>floor.</h2>
-      <p>Explore fifteen levels. Select a floor to see its concept plan and prepare an inquiry.</p>
-      <div id="floor-list" role="group" aria-label="Select a floor"></div>
-    </div>
-    <div class="tower-view">
-      <div id="tower-view" class="viewport" aria-hidden="true"></div>
-      <div id="floor-targets" role="group" aria-label="Interactive tower floors"></div>
-      <p id="hud" class="label" aria-hidden="true" hidden></p>
-    </div>
-  </section>
+<section class="panel" id="interior">
+  <p class="kicker mono">04 / 08 · On site</p>
+  <div class="view" id="worker" aria-hidden="true"></div>
+  <h2 class="title">BUILT FROM WITHIN.</h2>
+  <p class="mono">People behind the structure.</p>
+</section>
+
+<section class="panel" id="lift">
+  <p class="kicker mono">05 / 08 · Site equipment</p>
+  <h2 class="title">HEAVY LIFTING.</h2>
+  <div class="view" id="loader" aria-hidden="true"></div>
+</section>
+
+<section class="panel" id="concrete">
+  <p class="kicker mono">06 / 08 · Concrete works</p>
+  <h2 class="title">CONCRETE.</h2>
+  <div class="tower-window"><div class="view" id="portrait" aria-hidden="true"></div></div>
+  <div class="log mono"><p>Concrete log</p><p>01 / Foundation</p><p>02 / Core</p><p>03 / Slabs</p><p>04 / Finish</p></div>
+</section>
+
+<section class="panel" id="steel">
+  <p class="kicker mono">07 / 08 · Structural steel</p>
+  <div class="blueprint">
+    <svg viewBox="0 0 280 270" aria-hidden="true" fill="none" stroke="currentColor">
+      <path d="M40 246V40h33v206M40 40L56 13 73 40h185v25H40M40 65l33 35-33 35 33 35-33 35 33 35M73 40l30 25 30-25 30 25 30-25 30 25 35-25M223 65v87q0 20 12 12"/>
+      <path d="M18 246h82M26 40v206M20 47l6-7 6 7M20 239l6 7 6-7" opacity=".5"/>
+    </svg>
+    <svg viewBox="0 0 280 270" aria-hidden="true" fill="none" stroke="currentColor">
+      <path d="M65 67h150v20h-61v103h61v20H65v-20h61V87H65Z" fill="#a6cafa30" stroke-width="2"/>
+      <path d="M65 53V34m150 19V34M65 41h150M51 67H26m25 143H26M33 67v143M140 52v169M51 139h177" stroke-dasharray="4 4"/>
+      <text x="140" y="27" fill="currentColor" stroke="none" text-anchor="middle" font-family="monospace">FLANGE WIDTH</text>
+      <text x="140" y="247" fill="currentColor" stroke="none" text-anchor="middle" font-family="monospace">I-SECTION / SCHEMATIC</text>
+    </svg>
+    <h2 class="title">STEEL<br>ERECTION.</h2>
+  </div>
+</section>
+
+<section class="panel" id="contact">
+  <p class="kicker mono">08 / 08 · Start a project</p>
+  <h2 class="title">GOT SOMETHING HEAVY TO RAISE?</h2>
+  <div class="view" id="hook" aria-hidden="true"></div>
+  <div class="contact-foot"><button class="button mono" id="start" type="button">Start a project ↗</button></div>
+</section>
 </main>
 
-<footer class="label"><span>VIGA Construction Group</span><a href="#home">Back to top ↑</a></footer>
-<div id="blackout" aria-hidden="true"></div>
-<noscript><p>Enable JavaScript to explore the timeline and floor directory.</p></noscript>
+<footer class="mono"><span>VIGA Construction Group</span><a href="#home">Back to top ↑</a></footer>
 
-<dialog id="floor-dialog" aria-labelledby="floor-name">
-  <div class="dialog-head">
-    <div><p id="floor-level" class="label"></p><h2 id="floor-name"></h2></div>
-    <button id="close" type="button" class="cta label" autofocus>Close</button>
-  </div>
-  <figure id="plan"></figure>
-  <form id="inquiry">
-    <div class="fields">
-      <label>Name<input name="contact" autocomplete="name" maxlength="120" required></label>
-      <label>Email<input name="email" type="email" autocomplete="email" maxlength="180" required></label>
-    </div>
-    <label>What would you like to discuss?<textarea name="message" maxlength="2000" required></textarea></label>
-    <p class="note">Downloads a text brief for you to share. Nothing is sent from this page.</p>
-    <button type="submit" class="cta label">Download inquiry brief ↓</button>
-    <p id="form-status" role="status"></p>
+<dialog id="brief">
+  <form id="brief-form">
+    <h2>Project brief</h2>
+    <label>Name <input name="name" required autocomplete="name"></label>
+    <label>Email <input name="email" type="email" required autocomplete="email"></label>
+    <label>Project <textarea name="project" required></textarea></label>
+    <p>This downloads a brief. It does not send a message.</p>
+    <div><button class="button mono" type="submit">Download brief</button> <button type="button" id="close">Close</button></div>
   </form>
 </dialog>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  "use strict";
+window.addEventListener('DOMContentLoaded',()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const mix=(a,b,t)=>a+(b-a)*t;
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const progress=s=>clamp(-s.getBoundingClientRect().top/Math.max(1,s.offsetHeight-s.firstElementChild.offsetHeight));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const section=$('#haul'), build=$('#build'), portal=$('#portal'), track=$('.track');
+const markers=[...document.querySelectorAll('[data-day]')];
+$('#start').onclick=()=>$('#brief').showModal();
+$('#close').onclick=()=>$('#brief').close();
+$('#brief-form').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.currentTarget);
+  const text=`VIGA PROJECT BRIEF\nName: ${f.get('name')}\nEmail: ${f.get('email')}\n\n${f.get('project')}\n`;
+  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='VIGA-project-brief.txt';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+const T=window.THREE;
+let render=()=>{};
+if(T)try{render=setup(T)}catch(e){console.error('VIGA WebGL:',e)}
 
-  const $ = selector => document.querySelector(selector);
-  const root = document.documentElement;
-  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const lerp = (a, b, p) => a + (b - a) * p;
-  const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
-  const pad = (n, w = 2) => String(n).padStart(w, "0");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const ORANGE = 0xff5a1f;
-  const T = window.THREE;
-  const home = $("#home"), haul = $("#haul"), build = $("#build");
-  const track = $(".track"), road = $(".road"), blackout = $("#blackout");
-  const meter = $("#meter"), distanceEl = $("#distance"), haulState = $("#haul-state");
-  const dayEl = $("#day"), stageName = $("#stage-name"), hud = $("#hud");
-  const dialog = $("#floor-dialog"), form = $("#inquiry");
-  const phaseEls = [...document.querySelectorAll(".phases li")];
-
-  const levels = [
-    ["Arrival & Reception","Reception","Visitor lounge"],
-    ["Retail Gallery","Retail units","Gallery walk"],
-    ["Flexible Workspaces","Open studios","Meeting suites"],
-    ["Studio Offices","Design studios","Project rooms"],
-    ["Commercial Suites","Office suites","Client rooms"],
-    ["Conference Centre","Conference hall","Breakout rooms"],
-    ["Commercial Sky Lobby","Sky lobby","Client lounge"],
-    ["Open-Plan Offices","Open office","Quiet rooms"],
-    ["North & South Suites","North suite","South suite"],
-    ["Project Team Floor","Team studios","Collaboration hub"],
-    ["Executive Offices","Executive suites","Boardroom"],
-    ["Business Club","Club lounge","Private dining"],
-    ["Hospitality Suites","Guest suites","Residents’ lounge"],
-    ["Sky Dining","Dining room","Private events"],
-    ["Observation Lounge","Observation deck","Indoor lounge"]
-  ];
-  const names = ["Excavation","Foundation","Steel Core","Curtain Wall","Handover"];
-  const label = n => `Level ${pad(n)} — ${levels[n - 1][0]}`;
-
-  let selected = 0, hovered = 0, focused = 0, timer = 0, opener = null;
-  let renderer = null, crane3D = null, truck3D = null, tower3D = null;
-  let W = 0, H = 0, DPR = 0;
-  const buttons = [], listButtons = [];
-
-  function plan(n) {
-    const [, left, right] = levels[n - 1];
-    const split = n === 7 ? 318 : 218 + (n % 5) * 24;
-    return `<svg viewBox="0 0 560 203" role="img" aria-label="Level ${pad(n)} concept plan">
-      <rect width="560" height="203" fill="#111215"/>
-      <rect x="20" y="18" width="520" height="156" fill="#262a33" stroke="#f4f4f6"/>
-      <path d="M30 28H${split - 6}V130H30Z" fill="#ff5a1f35" stroke="#ff5a1f"/>
-      <path d="M${split + 6} 28H530V130H${split + 6}Z" fill="#718da245" stroke="#a5c3d8"/>
-      <path d="M30 137H530V165H30Z" fill="#171920" stroke="#727b86"/>
-      <path d="M${split - 25} 137h50v28h-50Z" fill="#333b48" stroke="#f4f4f6"/>
-      <g fill="#f4f4f6" text-anchor="middle" font-family="monospace" font-size="12">
-        <text x="${(split + 24) / 2}" y="82">${left}</text>
-        <text x="${(split + 536) / 2}" y="82">${right}</text>
-        <text x="${split}" y="155">LIFTS</text>
-        <text x="280" y="192">LEVEL ${pad(n)} / CONCEPT PLAN</text>
-      </g></svg><figcaption>Schematic layout, not to scale.</figcaption>`;
+function setup(T){
+  const orange=0xf75c24, charcoal=0x282e35, steel=0x87929d, tire=0x15191d;
+  const V=(x,y,z)=>new T.Vector3(x,y,z);
+  const mats=new Map();
+  function mat(c){
+    if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.57,metalness:.22}));
+    return mats.get(c);
+  }
+  function mesh(p,geo,c,x=0,y=0,z=0){
+    const m=new T.Mesh(geo,typeof c==='number'?mat(c):c);
+    m.position.set(x,y,z);p.add(m);return m;
+  }
+  const box=(p,w,h,d,c,x=0,y=0,z=0)=>mesh(p,new T.BoxGeometry(w,h,d),c,x,y,z);
+  const cyl=(p,r,h,c,x=0,y=0,z=0,r2=r)=>mesh(p,new T.CylinderGeometry(r,r2,h,12),c,x,y,z);
+  function group(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
+  function bar(p,a,b,r,c){
+    const d=b.clone().sub(a),m=cyl(p,r,d.length(),c);
+    m.position.copy(a).lerp(b,.5);
+    m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m;
+  }
+  function curve(p,points,r,c){
+    return mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(a=>V(...a))),35,r,9,false),c);
+  }
+  const scene=()=>new T.Scene();
+  function light(s,warm=false){
+    s.add(new T.HemisphereLight(warm?0xa9c6ff:0xf6f9ff,warm?0x662733:0x717882,warm?1.1:1.5));
+    const d=new T.DirectionalLight(warm?0xff9968:0xfff2df,warm?1.3:2.2);
+    d.position.set(-7,10,9);s.add(d);
+    const r=new T.DirectionalLight(0xb7dcff,.8);r.position.set(6,5,-8);s.add(r);
+  }
+  function camera(fov=37){return new T.PerspectiveCamera(fov,1,.05,220)}
+  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
+  const canvas=renderer.domElement;
+  canvas.setAttribute('aria-hidden','true');
+  Object.assign(canvas.style,{position:'fixed',inset:'0',zIndex:'0',display:'none'});
+  renderer.setClearColor(0,0);renderer.outputEncoding=T.sRGBEncoding;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.14;
+  renderer.autoClear=false;
+  // Draw visible scenes with one WebGL context, then copy each view
+  // into its own canvas so it stays in the section's CSS stacking order.
+  const jobs=[];
+  function view(id,s,c,update){
+    const host=$(id),display=document.createElement('canvas'),ctx=display.getContext('2d');
+    if(!ctx)throw new Error('Canvas 2D context unavailable');
+    host.append(display);jobs.push({host,display,ctx,s,c,update,id});
   }
 
-  function openFloor(n, button) {
-    if (dialog.open) return;
-    clearTimeout(timer);
-    selected = n;
-    opener = button;
-    const show = () => {
-      timer = 0;
-      $("#floor-level").textContent = `Level ${pad(n)}`;
-      $("#floor-name").textContent = levels[n - 1][0];
-      $("#plan").innerHTML = plan(n);
-      $("#form-status").textContent = "";
-      dialog.showModal();
-    };
-    if (tower3D && !reduce.matches) timer = setTimeout(show, 420);
-    else show();
-  }
-
-  for (let n = 1; n <= levels.length; n++) {
-    for (const overlay of [true, false]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = overlay ? "floor" : "cta label";
-      button.setAttribute("aria-label", label(n));
-      button.addEventListener("click", () => openFloor(n, button));
-      if (overlay) {
-        buttons.push(button);
-        button.addEventListener("pointerenter", () => { hovered = n; });
-        button.addEventListener("pointerleave", () => { if (hovered === n) hovered = 0; });
-        button.addEventListener("focus", () => { focused = n; });
-        button.addEventListener("blur", () => { if (focused === n) focused = 0; });
-      } else {
-        button.textContent = pad(n);
-        listButtons.push(button);
-      }
-      $(overlay ? "#floor-targets" : "#floor-list").append(button);
+  const hero=scene();light(hero);
+  const hc=new T.OrthographicCamera(-1,1,1,-1,.1,100);
+  hc.position.z=25;
+  const rig=group(hero), lattice=group(rig), payload=group(rig);
+  const cable=cyl(rig,.012,1,charcoal);
+  payload.rotation.y=-.18;
+  box(payload,1,1,.42,charcoal);box(payload,.91,.91,.035,0x353b40,0,0,.225);
+  for(const x of [-.42,.42])box(payload,.06,1,.51,0x616a72,x);
+  box(payload,.23,.60,.045,orange,0,0,.26);
+  for(const y of [-.31,.31])box(payload,.53,.095,.045,orange,0,y,.26);
+  const susp=group(rig);
+  bar(susp,V(-.35,0,0),V(0,.41,0),.016,steel);
+  bar(susp,V(.35,0,0),V(0,.41,0),.016,steel);
+  curve(susp,[[0,.47,0],[0,.36,0],[.08,.32,0],[.13,.39,0]],.028,steel);
+  function truss(a,b,r,n){
+    for(const yy of [-1,1])for(const zz of [-1,1]){
+      const offset=V(0,yy*r,zz*r);
+      bar(lattice,a.clone().add(offset),b.clone().add(offset),r*.22,orange);
+    }
+    for(let i=0;i<n;i++)for(const z of [-r,r]){
+      const p=a.clone().lerp(b,i/n),q=a.clone().lerp(b,(i+1)/n);
+      bar(lattice,p.add(V(0,i%2?r:-r,z)),q.add(V(0,i%2?-r:r,z)),r*.14,orange);
     }
   }
-  $("#close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", e => {
-    if (e.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-      dialog.close();
-  });
-  let restoreFocus = null;
-  dialog.addEventListener("close", () => {
-    const level = selected;
-    selected = 0;
-    if (!tower3D) listButtons[level - 1]?.focus({preventScroll:true});
-    else restoreFocus = opener;
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && timer) {
-      clearTimeout(timer);
-      timer = 0;
-      selected = 0;
-      restoreFocus = opener;
+  let heroSize='';
+  view('#crane',hero,hc,({width:w,height:h,left,top},s)=>{
+    const unit=h/8,ww=w/unit,slot=$('.slot').getBoundingClientRect();
+    const x=(slot.left+slot.width/2-left-w/2)/unit;
+    const y=(top+h/2-slot.top-slot.height/2)/unit;
+    Object.assign(hc,{left:-ww/2,right:ww/2,top:4,bottom:-4});hc.updateProjectionMatrix();
+    const mx=-ww/2+.46,my=3.05,end=Math.min(ww*.48,x+ww*.21);
+    if(heroSize!==`${w}/${h}`){
+      heroSize=`${w}/${h}`;
+      for(const obj of [...lattice.children]){lattice.remove(obj);obj.geometry.dispose()}
+      for(const dx of [-.13,.13])for(const dz of [-.14,.14])
+        bar(lattice,V(mx+dx,-4,dz),V(mx+dx,my,dz),.038,orange);
+      for(let i=0;i<20;i++)for(const z of [-.14,.14])
+        bar(lattice,V(mx+(i%2?.13:-.13),-4+i*(my+4)/20,z),V(mx+(i%2?-.13:.13),-4+(i+1)*(my+4)/20,z),.022,orange);
+      truss(V(mx-.25,my,0),V(end,my,0),.135,20);
+      box(lattice,.45,.31,.39,charcoal,mx-.22,my+.25,0);
     }
-  });
-  form.addEventListener("submit", e => {
-    e.preventDefault();
-    if (!selected) return;
-    const data = new FormData(form);
-    const value = key => String(data.get(key)).trim();
-    if (!value("contact") || !value("message")) {
-      $("#form-status").textContent = "Enter a name and a message before downloading.";
-      return;
-    }
-    const text = ["VIGA CONSTRUCTION GROUP — FLOOR INQUIRY", label(selected),
-      `Name: ${value("contact")}`, `Email: ${value("email")}`, "", value("message"), ""].join("\n");
-    const url = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `VIGA-Level-${pad(selected)}-Inquiry.txt`;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    $("#form-status").textContent = "Your brief is ready to share. No message was sent.";
+    const drop=s.reduced?0:(1-smooth((s.time-.42)/.9))*1.1;
+    const lift=smooth(clamp(-top/h))*.8;
+    const pw=slot.width/unit*.88,ph=slot.height/unit*.97;
+    payload.position.set(x,y+drop+lift,.1);payload.scale.set(pw,ph,Math.max(.35,pw));
+    susp.scale.x=pw;susp.position.set(x,payload.position.y+ph/2,.1);
+    const bottom=susp.position.y+.45;
+    cable.position.set(x,(my+bottom)/2,.1);cable.scale.y=Math.max(.001,my-bottom);
   });
 
-  function stageSVG(stage) {
-    const out = ['<rect width="1000" height="620" fill="#15171d"/>'];
-    const project = ([x,y,z]) => `${610 + 22 * (x - .7 * z)},${442 - 20 * y + 7 * (x + z)}`;
-    const poly = (points,fill,stroke="none") => out.push(
-      `<polygon points="${points.map(project).join(" ")}" fill="${fill}" stroke="${stroke}"/>`);
-    const line = (a,b,c,w=1) => out.push(
-      `<polyline points="${[a,b].map(project).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}"/>`);
-    const slab = (x,z,y) => [[-x,y,-z],[x,y,-z],[x,y,z],[-x,y,z]];
-    poly(slab(10,8,0),"#22262e","#5b626d");
-    for (let x=-10;x<=10;x++) line([x,0,-8],[x,0,8],"#39414c");
-    for (let z=-8;z<=8;z++) line([-10,0,z],[10,0,z],"#39414c");
-    poly(slab(5.4,4.2,.02),"#19171b","#ff5a1f");
-    if (stage === 0) {
-      poly(slab(4.6,3.4,-1.4),"#443631","#ad795f");
-      poly([[-5.4,0,-4.2],[5.4,0,-4.2],[4.6,-1.4,-3.4],[-4.6,-1.4,-3.4]],"#77554a");
-      poly([[-5.4,0,-4.2],[-4.6,-1.4,-3.4],[-4.6,-1.4,3.4],[-5.4,0,4.2]],"#62483f");
-      for (let z=-3;z<=3;z+=.6) line([-4.4,-1.39,z],[4.4,-1.39,z],"#956f5a");
-    } else {
-      poly(slab(5.05,3.8,.16),"#636874","#bfc8d2");
-      poly(slab(4.6,3.4,.36),"#828b96","#e2e7ef");
-      if (stage === 1) {
-        for (let x=-4;x<=4;x+=2) for (let z=-2.7;z<=2.71;z+=1.8)
-          line([x,.36,z],[x,1.03,z],"#ff5a1f",3);
-      } else {
-        const count = stage === 2 ? 9 : 15;
-        for (let f=0;f<count;f++) {
-          const y=.36+f*.88, h=y+.88;
-          poly(slab(4.1,2.8,y),"#46515c","#aab5c1");
-          if (stage === 4 || (stage === 3 && f < 10)) {
-            poly([[4.1,y,-2.8],[4.1,y,2.8],[4.1,h,2.8],[4.1,h,-2.8]],"#395469","#8fa7b8");
-            poly([[-4.1,y,2.8],[4.1,y,2.8],[4.1,h,2.8],[-4.1,h,2.8]],
-              f%4===2?"#6b8599":"#516f86","#bacbd7");
-            for(let j=1;j<8;j++){
-              const x=-4.1+j*8.2/8;
-              line([x,y,2.8],[x,h,2.8],"#b4cbd9");
-            }
-          } else {
-            for(const x of [-4.1,0,4.1]) for(const z of [-2.8,2.8])
-              line([x,y,z],[x,h,z],"#d4dbe2",2);
-            line([-4.1,y,2.8],[0,h,2.8],"#ff5a1f",2);
-            line([0,h,2.8],[4.1,y,2.8],"#ff5a1f",2);
-          }
-        }
-        poly(slab(4.2,2.9,.36+count*.88),"#63717e","#dce5ec");
+  function vehicle(s,fork=false){
+    const g=group(s),wheels=[];
+    const paint=fork?orange:0xf36a2d;
+    box(g,2.15,.35,fork?3.1:6.7,charcoal,0,.63);
+    box(g,2.24,.9,1.42,paint,0,1.22,-1.1);
+    box(g,1.96,.85,1.12,fork?charcoal:paint,0,2.08,-.95);
+    box(g,1.76,.56,.06,0x355262,0,2.13,-1.54);
+    for(const x of [-1,1]){
+      box(g,.05,.55,.84,0x496575,x,2.12,-.92);
+      box(g,.29,.15,.06,0xffe6ae,x*.83,1.06,-1.84);
+      box(g,.19,.14,.06,0xf95234,x*.87,.86,fork?1.52:3.34);
+    }
+    for(const z of fork?[-1.04,1.07]:[-1.23,1.67,2.71])for(const x of [-1.12,1.12]){
+      const w=group(g,x,.48,z);wheels.push(w);
+      cyl(w,.48,.32,tire).rotation.z=Math.PI/2;
+      cyl(w,.25,.35,steel).rotation.z=Math.PI/2;
+      for(let i=0;i<14;i++){
+        const a=i*Math.PI*2/14;
+        box(w,.33,.034,.055,0x303339,0,.468*Math.cos(a),.468*Math.sin(a)).rotation.x=a;
       }
     }
-    line([-6,0,5],[6,0,5],"#ff5a1f",2);
-    return `<svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet">${out.join("")}</svg>`;
+    if(fork){
+      for(const x of [-.55,.55]){
+        box(g,.12,2.7,.16,charcoal,x,1.56,1.43);
+        box(g,.15,.17,1.63,steel,x,.31,2.08);
+      }
+      box(g,1.5,1.6,.78,paint,0,1.2,.64);
+    }else{
+      box(g,2.38,.13,4.45,charcoal,0,3.18,1.09);
+      box(g,2.38,.15,4.45,charcoal,0,1.07,1.09);
+      box(g,2.26,2.05,.1,charcoal,0,2.12,-1.1);
+      for(const side of [-1,1]){
+        box(g,.1,2.08,4.45,charcoal,side*1.12,2.12,1.09);
+        for(let i=0;i<20;i++)box(g,.075,2.01,.047,steel,side*1.18,2.12,-1+i*.215);
+        const j=group(g,side*1.11,2.12,3.32);
+        box(j,1.1,2.03,.085,charcoal,-side*.55,0,0);
+        for(let i=1;i<7;i++)box(j,.04,1.93,.045,steel,-side*i*.15,0,.054);
+        g.userData[side]=j;
+      }
+    }
+    return {g,wheels};
   }
-  const stages = names.map((_,i) => {
-    const layer = document.createElement("div");
-    layer.className = "stage";
-    layer.hidden = i !== 0;
-    layer.innerHTML = stageSVG(i);
-    $("#stages").append(layer);
-    return layer;
+  const haulS=scene();light(haulS);
+  const truck=vehicle(haulS),tc=camera(35),road=group(haulS);
+  box(road,35,.12,80,0x747e86,0,-.065,0);
+  for(let z=-37;z<=37;z+=4)for(const x of [-2.7,2.7])box(road,.07,.013,2.15,0xdfe2e2,x,.01,z);
+  view('#truck',haulS,tc,(r,s)=>{
+    truck.wheels.forEach(w=>w.rotation.x=-s.distance/.48);
+    road.position.z=s.distance%4;
+    const a=smooth(s.haul/.68),b=smooth((s.haul-.67)/.19),angle=mix(mix(1.7,1.22,a),.05,b);
+    for(const side of [-1,1])truck.g.userData[side].rotation.y=side*smooth((s.haul-.76)/.12)*1.85;
+    const dist=mix(Math.max(10,10/Math.max(.62,r.width/r.height)),6.15,b);
+    tc.position.set(Math.sin(angle)*dist,mix(4.4,2.12,b),Math.cos(angle)*dist);
+    tc.lookAt(0,mix(1.53,2.12,b),mix(.5,1.65,b));
+  });
+  const liftS=scene();light(liftS);
+  const lift=vehicle(liftS,true),lc=camera(36);
+  view('#loader',liftS,lc,(r,s)=>{
+    lift.g.rotation.y=.25+(s.reduced?0:.28*s.visible);
+    lc.position.set(7,4.4,r.width<r.height?12:9);lc.lookAt(0,1.3,.35);
   });
 
-  const v = (x,y,z) => new T.Vector3(x,y,z);
-  const mat = (color,metalness=.22,roughness=.54) =>
-    new T.MeshStandardMaterial({color,metalness,roughness});
-  const flat = color => new T.MeshBasicMaterial({color});
-  function mesh(parent,geometry,material,x=0,y=0,z=0,shadow=true) {
-    const o = new T.Mesh(geometry,material);
-    o.position.set(x,y,z);
-    o.castShadow = shadow;
-    o.receiveShadow = shadow;
-    parent.add(o);
-    return o;
+  const city=scene();light(city,true);
+  const lit=new T.MeshStandardMaterial({color:0xb39070,emissive:0xffa450,emissiveIntensity:.62,roughness:.5});
+  const floors=[];
+  box(city,62,.20,50,0x242931,0,-.14,0);
+  box(city,50,.04,4,0x2e333a,0,.01,6.1);
+  box(city,49,.055,.9,0x65616b,0,0,3.8);
+  for(let i=-9;i<=9;i++)box(city,1.1,.05,.042,0xb4aaa1,i*2.4,.03,6.1);
+  for(let i=0;i<16;i++){
+    const x=(i-7.5)*2.5,h=.9+((i*17)%9)*.38;
+    box(city,1.9,h,2,0x323443,x,h/2,-7.2-(i%3)*1.1);
+    for(let k=0;k<5;k++)if((i+k)%3)
+      box(city,.12,.13,.03,lit,x+(k%3-1)*.46,.6+Math.floor(k/3)*.55,-6.18-(i%3)*1.1);
   }
-  const box = (g,w,h,d,m,x,y,z,s=true) => mesh(g,new T.BoxGeometry(w,h,d),m,x,y,z,s);
-  function group(parent,x=0,y=0,z=0) {
-    const g = new T.Group();
-    g.position.set(x,y,z);
-    parent.add(g);
-    return g;
-  }
-  const rod = (g,m,r=.023) => mesh(g,new T.CylinderGeometry(r,r,1,8),m);
-  function join(o,a,b) {
-    const d = b.clone().sub(a), n = d.length();
-    o.position.copy(a).addScaledVector(d,.5);
-    o.scale.y = Math.max(n,.0001);
-    if (n > 0) o.quaternion.setFromUnitVectors(v(0,1,0),d.multiplyScalar(1/n));
-  }
-  function lights(scene,extent=10,shadows=true) {
-    const ambient = new T.AmbientLight(0xe7eef9,.85);
-    const key = new T.DirectionalLight(0xfff1e3,2.8);
-    const rim = new T.DirectionalLight(ORANGE,1.65);
-    key.position.set(-5,9,7);
-    rim.position.set(7,6,-6);
-    key.castShadow = shadows;
-    key.shadow.mapSize.set(1024,1024);
-    Object.assign(key.shadow.camera,{left:-extent,right:extent,top:extent,
-      bottom:-extent,near:.1,far:45});
-    key.shadow.camera.updateProjectionMatrix();
-    key.shadow.bias = -.0003;
-    key.shadow.normalBias = .02;
-    scene.add(ambient,key,key.target,rim,rim.target);
-    return {key,rim};
-  }
-  const ortho = () => new T.OrthographicCamera(-1,1,1,-1,.05,100);
-  function fit(camera,r,span) {
-    const y=span/2, x=y*r.width/r.height;
-    Object.assign(camera,{left:-x,right:x,top:y,bottom:-y});
-    camera.updateProjectionMatrix();
-  }
-  function begin() {
-    const w = Math.max(1,innerWidth), h = Math.max(1,innerHeight);
-    const dpr = Math.min(devicePixelRatio || 1,1.75);
-    if (w!==W || h!==H || dpr!==DPR) {
-      W=w; H=h; DPR=dpr;
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(w,h,false);
+  box(city,5.7,.22,4.15,0x73737a,0,.1,0);
+  for(let f=0;f<15;f++){
+    const g=group(city,0,.22+f*.49,0);
+    const wave=x=>1.47+.22*Math.sin(x*1.25+f*.28)+.10*Math.sin(x*2.25-f*.29);
+    const outline=new T.Shape();
+    outline.moveTo(-2.52,-1.49);outline.lineTo(2.52,-1.49);
+    for(let i=36;i>=0;i--){const x=-2.52+5.04*i/36;outline.lineTo(x,wave(x))}
+    outline.closePath();
+    const slab=mesh(g,new T.ExtrudeGeometry(outline,{depth:.105,bevelEnabled:false}),0xc2b9b1);
+    slab.rotation.x=Math.PI/2;slab.position.y=.105;
+    const shell=group(g), frame=group(g);
+    box(shell,4.7,.39,2.7,0x3d4d60,0,.29,0);
+    for(let j=0;j<14;j++){
+      const x=(j-6.5)*.337,z=wave(x)-.16;
+      box(shell,.312,.294,.055,(f*7+j*13)%17<5?lit:0x45617b,x,.27,z);
+      box(shell,.024,.33,.075,0x2a3440,x-.166,.27,z);
     }
-    renderer.setScissorTest(false);
-    renderer.setViewport(0,0,W,H);
-    renderer.clear(true,true,true);
+    for(const x of [-2.26,0,2.26])for(const z of [-1.27,1.19])
+      box(frame,.12,.46,.12,steel,x,.27,z);
+    floors.push({g,shell,frame});
   }
-  function visible(host) {
-    const r=host.getBoundingClientRect();
-    return r.width>0 && r.height>0 && r.bottom>0 && r.top<H && r.right>0 && r.left<W ? r : null;
-  }
-  function draw(scene,cam,r) {
-    const l=Math.floor(r.left), b=Math.floor(H-r.bottom);
-    const right=Math.ceil(r.right), top=Math.ceil(H-r.top);
-    const x=Math.max(0,l), y=Math.max(0,b);
-    const w=Math.min(W,right)-x, h=Math.min(H,top)-y;
-    if (w<=0 || h<=0) return;
-    renderer.setViewport(l,b,right-l,top-b);
-    renderer.setScissor(x,y,w,h);
-    renderer.setScissorTest(true);
-    renderer.clear(true,true,true);
-    renderer.render(scene,cam);
-  }
-
-  function makeCrane() {
-    const host=$("#hero-view"), slot=$(".slot"), scene=new T.Scene(), cam=ortho();
-    cam.position.z=26;
-    lights(scene);
-    const paint=mat(ORANGE,.26,.36), dark=mat(0x252930,.42,.45), steel=mat(0x6a7480,.51,.45);
-    const cable=rod(scene,dark,.014), hook=group(scene), beam=group(hook);
-    const trolley=box(scene,.35,.24,.28,paint,0,0,0);
-    box(hook,.30,.23,.24,paint,0,-.11,0);
-    const curve=new T.CatmullRomCurve3([v(0,-.19,0),v(0,-.34,0),
-      v(.09,-.42,0),v(.18,-.35,0),v(.16,-.29,0)]);
-    mesh(hook,new T.TubeGeometry(curve,20,.029,8,false),steel);
-    const slings=[rod(hook,steel,.013),rod(hook,steel,.013)];
-    const shape=new T.Shape();
-    [[-.5,-.5],[.5,-.5],[.5,-.36],[.23,-.36],[.23,.36],[.5,.36],
-      [.5,.5],[-.5,.5],[-.5,.36],[-.23,.36],[-.23,-.36],[-.5,-.36]]
-      .forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));
-    shape.closePath();
-    const geo=new T.ExtrudeGeometry(shape,{depth:.34,steps:1,bevelEnabled:true,
-      bevelSize:.015,bevelThickness:.015,bevelSegments:2});
-    geo.translate(0,0,-.17);
-    mesh(beam,geo,paint);
-    beam.rotation.y=-.22;
-    const mast=Array.from({length:4},()=>rod(scene,paint,.046));
-    const mastX=Array.from({length:28},()=>rod(scene,paint,.021));
-    const boom=Array.from({length:4},()=>rod(scene,paint,.038));
-    const braces=Array.from({length:28},()=>rod(scene,paint,.020));
-    return (p,time) => {
-      const r=visible(host);
-      if (!r) return;
-      const ww=r.width/100, wh=r.height/100, s=slot.getBoundingClientRect();
-      fit(cam,r,wh);
-      const x=(s.left+s.width/2-r.left-r.width/2)/100;
-      const y=(r.top+r.height/2-s.top-s.height/2)/100;
-      const height=s.height*.0099, width=s.width*.0078;
-      const lift=Math.min(1.75,wh*.24);
-      const shortLength=.34, longLength=shortLength+lift;
-      const cableLength=lerp(shortLength,longLength,p);
-      const anchor=v(x+ww*.22*p,y+height/2+.51+shortLength+2*lift*p,0);
-      hook.rotation.z=reduce.matches?0:Math.sin(time*2)*.03;
-      hook.position.set(anchor.x+Math.sin(hook.rotation.z)*cableLength,
-        anchor.y-Math.cos(hook.rotation.z)*cableLength,0);
-      trolley.position.copy(anchor);
-      join(cable,anchor,hook.position);
-      beam.position.set(0,-.51-height/2,0);
-      beam.scale.set(width,height,Math.max(.25,width));
-      join(slings[0],v(.08,-.41,0),v(-width*.34,-.51,0));
-      join(slings[1],v(.08,-.41,0),v(width*.34,-.51,0));
-
-      const mx=-ww/2+Math.min(.68,ww*.105), my=wh/2-.77, low=-wh/2-.12;
-      const mastPoint=(t,i)=>v(mx+(i%2?.15:-.15),lerp(low,my,t),i<2?-.60:-.32);
-      mast.forEach((m,i)=>join(m,mastPoint(0,i),mastPoint(1,i)));
-      mastX.forEach((m,i)=>{
-        const k=i>>1, a=(i%2)*2+k%2, b=(i%2)*2+1-k%2;
-        join(m,mastPoint(k/14,a),mastPoint((k+1)/14,b));
-      });
-      const start=v(mx,my,-.44), tip=v(anchor.x+.18,anchor.y+.14,-.14);
-      const point=(t,i)=>start.clone().lerp(tip,t).add(v(0,i<2?.13:-.13,i%2?.12:-.12));
-      boom.forEach((m,i)=>join(m,point(0,i),point(1,i)));
-      braces.forEach((m,i)=>{
-        const k=i>>1, side=i%2, flip=(k%2)*2;
-        join(m,point(k/14,side+flip),point((k+1)/14,side+2-flip));
-      });
-      draw(scene,cam,r);
-    };
-  }
-
-  function makeTruck() {
-    const host=$("#truck-view"), scene=new T.Scene();
-    const cam=new T.PerspectiveCamera(35,1,.035,220);
-    const {key,rim}=lights(scene,10);
-    const paint=mat(ORANGE,.24,.39), shell=mat(0x2a2d34,.44,.46);
-    const steel=mat(0x828c98,.57,.45), rubber=mat(0x131418,.02,.93);
-    const glass=mat(0x294254,.40,.24), black=flat(0x000000);
-    const lining=flat(0x090b0e), rib=flat(0x171b20);
-    const white=flat(0xffecd3), red=flat(0xff381c);
-    const ground=mat(0xa8b4bf,.02,.92), stripe=flat(0xe8e7e1);
-    const roadbed=group(scene);
-    box(roadbed,19,.16,144,ground,0,-.081,0);
-    for(let z=-69;z<=69;z+=6) for(const s of [-1,1])
-      box(roadbed,.065,.009,2.8,stripe,s*2.65,.004,z,false);
-    for(const s of [-1,1])box(roadbed,.12,.08,144,steel,s*4,.04,0);
-    const body=group(scene);
-    box(body,1.93,.32,7.35,shell,0,.76,-.37);
-    box(body,2.46,.24,.32,steel,0,.70,-4.02);
-    box(body,2.42,1.05,1.65,paint,0,1.39,-3.12);
-    box(body,2.29,1.15,1.26,paint,0,2.25,-2.65);
-    box(body,2.43,.13,1.43,shell,0,2.88,-2.65);
-    box(body,2.08,.59,.055,glass,0,2.35,-3.29);
-    box(body,1.31,.45,.055,shell,0,1.39,-4);
-    for(let i=0;i<5;i++)box(body,1.22,.024,.07,steel,0,1.22+i*.08,-4.04);
-    for(const s of [-1,1]){
-      box(body,.045,.56,.82,glass,s*1.15,2.34,-2.63);
-      box(body,.44,.04,.08,steel,s*1.28,2.33,-3.02);
-      box(body,.14,.28,.12,shell,s*1.49,2.34,-3.02);
-      box(body,.33,.16,.053,white,s*.98,1.40,-4.01,false);
-      box(body,.32,.13,.67,steel,s*1.24,.94,-2.05);
-      box(body,.27,.14,.07,red,s*1.03,.71,3.61,false);
-    }
-
-    const front=-1.27,rear=3.39,mid=(front+rear)/2,depth=rear-front;
-    const half=1.17,base=1.13,top=3.52,h=top-base,cy=(base+top)/2;
-    box(body,2.50,.15,depth,shell,0,base-.075,mid);
-    box(body,2.50,.15,depth,shell,0,top+.075,mid);
-    box(body,2.33,.012,depth,lining,0,base+.007,mid,false);
-    box(body,2.33,.012,depth,lining,0,top-.007,mid,false);
-    box(body,2.34,h,.08,black,0,cy,front+.04,false);
-    for(const s of [-1,1]){
-      box(body,.10,h,depth,shell,s*(half+.051),cy,mid);
-      box(body,.015,h,depth,lining,s*(half-.011),cy,mid,false);
-      for(let z=front+.14;z<rear-.08;z+=.22){
-        box(body,.053,h-.10,.060,steel,s*(half+.116),cy,z);
-        box(body,.025,h,.035,rib,s*(half-.024),cy,z,false);
-      }
-      box(body,.14,h+.14,.15,steel,s*(half+.036),cy,rear);
-    }
-    for(const y of [base-.05,top+.04])box(body,2.51,.13,.16,steel,0,y,rear);
-
-    const doors=[-1,1].map(side=>{
-      const joint=group(body,side*half,cy,rear+.055), k=-side,w=half-.021;
-      box(joint,w,h-.07,.104,shell,k*w/2,0,0);
-      for(let i=1;i<6;i++)box(joint,.039,h-.16,.056,steel,k*w*i/6,0,.064);
-      for(const y of [-.87,.87])box(joint,w,.06,.082,steel,k*w/2,y,.077);
-      box(joint,.051,h-.16,.049,steel,k*w*.77,0,.122);
-      box(joint,.23,.046,.067,paint,k*w*.77,-.23,.149);
-      return {joint,side};
+  function tower(p){
+    floors.forEach(({g,shell,frame},i)=>{
+      const q=clamp(p*16.5-i-.2);
+      g.visible=q>.025;g.scale.y=Math.max(.03,q);
+      shell.visible=p>.46+i*.022;frame.visible=!shell.visible;
     });
-
-    const wheelRadius=.54,wheels=[];
-    const tireGeo=new T.CylinderGeometry(wheelRadius,wheelRadius,.35,36);
-    const hubGeo=new T.CylinderGeometry(.29,.29,.37,24);
-    for(const z of [-3.04,1.38,2.60]){
-      box(body,2.45,.13,.13,steel,0,wheelRadius,z);
-      for(const s of [-1,1]){
-        const w=group(body,s*1.19,wheelRadius,z);
-        wheels.push(w);
-        mesh(w,tireGeo,rubber).rotation.z=Math.PI/2;
-        mesh(w,hubGeo,steel).rotation.z=Math.PI/2;
-        for(let i=0;i<8;i++){
-          const a=i*Math.PI/4;
-          box(w,.06,.047,.047,shell,s*.189,.19*Math.cos(a),.19*Math.sin(a));
-        }
-        for(let i=0;i<24;i++){
-          const a=i*Math.PI/12;
-          box(w,.32,.013,.051,shell,0,.528*Math.cos(a),.528*Math.sin(a),false).rotation.x=a;
-        }
-      }
-    }
-    return (distance,portal) => {
-      const r=visible(host);
-      if(!r)return;
-      cam.aspect=r.width/r.height;
-      cam.updateProjectionMatrix();
-      body.position.z=-distance;
-      roadbed.position.z=6*Math.round(body.position.z/6);
-      const wheelRotation=distance/wheelRadius;
-      wheels.forEach(w=>{w.rotation.x=-wheelRotation;});
-      key.position.z=body.position.z+7;
-      key.target.position.z=body.position.z;
-      rim.position.z=body.position.z-6;
-      rim.target.position.z=body.position.z;
-
-      const orbit=smooth(portal/.29);
-      const opening=smooth((portal-.29)/.24);
-      const entering=smooth((portal-.53)/.47);
-      const doorAngle=Math.PI*110/180;
-      doors.forEach(({joint,side})=>{joint.rotation.y=side*doorAngle*opening;});
-
-      const bearing=lerp(1.92,0,orbit);
-      const radius=lerp(Math.max(12,14/Math.max(cam.aspect,.48)),8.9,orbit);
-      cam.position.set(Math.sin(bearing)*radius,lerp(4.25,cy,orbit),
-        body.position.z+lerp(Math.cos(bearing)*radius,front+.16,entering));
-      cam.lookAt(0,lerp(2.3,cy,orbit),body.position.z+lerp(-.25,front-.6,orbit));
-      draw(scene,cam,r);
-    };
   }
-
-  function makeTower() {
-    const host=$("#tower-view"),scene=new T.Scene(),cam=ortho();
-    lights(scene,10,false);
-    const trim=mat(0x70808e,.50,.43), edge=mat(0x242b34,.41,.47);
-    const glass=[mat(0x263f53,.38,.28),mat(0x405f77,.41,.30),mat(0x5c788d,.39,.31)];
-    const glow=new T.MeshBasicMaterial({color:ORANGE,toneMapped:false});
-    const warm=new T.MeshStandardMaterial({color:0xba956d,emissive:0xab531e,emissiveIntensity:.4});
-    const n=levels.length,step=.82,base=.44,half=2.45,front=1.43,center=base+n*step/2;
-    const pitch=2*half/10,bands=[];
-    box(scene,5.60,.22,3.63,edge,0,.11,0);
-    box(scene,5.24,.22,3.31,trim,0,.33,0);
-    box(scene,4.84,n*step,2.68,edge,0,center,-.01);
-    box(scene,5.16,.14,3.04,trim,0,base+n*step,0);
-    box(scene,3.31,.32,1.88,edge,0,base+n*step+.22,-.09);
-    for(let f=0;f<n;f++){
-      const y=base+f*step;
-      for(let j=0;j<10;j++){
-        const x=-half+(j+.5)*pitch,z=front+.09*Math.cos(x*1.65);
-        box(scene,pitch-.027,step-.10,.075,(f*7+j*3)%19<3?warm:glass[(j+f)%3],x,y+step/2,z,false);
-        box(scene,pitch+.013,.073,.20,trim,x,y+.041,z+.05,false);
-      }
-      for(const s of [-1,1])
-        box(scene,.061,step-.11,2.70,glass[f%3],s*half,y+step/2,0,false);
-      const band=box(scene,2*half,.14,.09,glow,0,y+.11,front+.23,false);
-      band.visible=false;
-      bands.push(band);
-    }
-    let aim=center,zoom=1,last=-1;
-    const q=v(0,0,0);
-    const xScreen=(x,r)=>(q.set(x,0,front).project(cam).x+1)*r.width/2;
-    const yScreen=(y,r)=>(1-q.set(0,y,front).project(cam).y)*r.height/2;
-    return dt => {
-      const r=visible(host);
-      if(!r)return;
-      const active=selected||hovered||focused;
-      const k=reduce.matches?1:1-Math.exp(-11*dt);
-      aim=lerp(aim,selected?base+(selected-.5)*step:center,k);
-      zoom=lerp(zoom,selected?2.55:1,k);
-      fit(cam,r,Math.max(n*step+1.8,6.35*r.height/r.width)/zoom);
-      cam.position.set(0,aim,24);
-      cam.lookAt(0,aim,0);
-      cam.updateMatrixWorld(true);
-      if(active!==last){
-        bands.forEach((b,i)=>{b.visible=active===i+1;});
-        hud.hidden=!active;
-        if(active)hud.textContent=label(active);
-        last=active;
-      }
-      const left=clamp(xScreen(-half,r),0,r.width),right=clamp(xScreen(half,r),0,r.width);
-      buttons.forEach((b,i)=>{
-        const top=clamp(yScreen(base+(i+1)*step,r),0,r.height);
-        const bottom=clamp(yScreen(base+i*step,r),0,r.height);
-        b.hidden=bottom-top<1||right-left<1;
-        Object.assign(b.style,{left:`${left}px`,top:`${top}px`,
-          width:`${right-left}px`,height:`${bottom-top}px`});
-      });
-      if(restoreFocus && !restoreFocus.hidden){
-        restoreFocus.focus({preventScroll:true});
-        restoreFocus=null;
-      }
-      if(active){
-        hud.style.left=`${clamp(right+9,0,Math.max(0,r.width-hud.offsetWidth))}px`;
-        hud.style.top=`${clamp(yScreen(base+(active-.5)*step,r)-hud.offsetHeight/2,
-          0,Math.max(0,r.height-hud.offsetHeight))}px`;
-      }
-      draw(scene,cam,r);
-    };
+  const cityCam=camera(34), portalCam=camera(34), portraitCam=camera(36);
+  function cityPose(c,r){
+    const tall=r.height>r.width;
+    c.position.set(tall?8:10,3.35,tall?23:19);c.lookAt(0,3.3,0);
   }
+  view('#portal-city',city,portalCam,r=>{tower(0);cityPose(portalCam,r)});
+  view('#city',city,cityCam,(r,s)=>{tower(s.build);cityPose(cityCam,r)});
+  view('#portrait',city,portraitCam,r=>{
+    tower(1);portraitCam.position.set(7,5.9,r.width/r.height<.66?23:17);portraitCam.lookAt(0,3.7,0);
+  });
 
-  function stop3D(error) {
-    console.error("VIGA WebGL:",error);
-    crane3D=truck3D=tower3D=null;
-    root.classList.remove("crane-ready","tower-ready");
-    if(renderer){
-      renderer.domElement.remove();
-      renderer.dispose();
-      renderer=null;
-    }
+  const room=scene();light(room,true);
+  const person=group(room),rc=camera(39);
+  const vest=0xe96d2e,skin=0xb88665,cloth=0x252c36;
+  box(room,14,.1,14,0x48545b,0,-.06,0);
+  for(let x=-6;x<=6;x+=3){
+    box(room,.16,4,.16,0x737a7d,x,2,-2.7);
+    box(room,2.9,.13,.16,steel,x+1.5,3.6,-2.7);
   }
-  try {
-    renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance"});
-    renderer.domElement.id="viga-webgl";
-    renderer.domElement.setAttribute("aria-hidden","true");
-    renderer.autoClear=false;
-    renderer.setClearColor(0x000000,0);
-    renderer.outputEncoding=T.sRGBEncoding;
-    renderer.toneMapping=T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.12;
-    renderer.shadowMap.enabled=true;
-    renderer.shadowMap.type=T.PCFSoftShadowMap;
-    renderer.domElement.addEventListener("webglcontextlost",()=>{
-      stop3D(new Error("WebGL context lost."));
-    },{once:true});
-    document.body.append(renderer.domElement);
-    crane3D=makeCrane();
-    truck3D=makeTruck();
-    tower3D=makeTower();
-    root.classList.add("crane-ready","tower-ready");
-  } catch(error) {
-    stop3D(T ? error : new Error("Three.js r128 did not load from Cloudflare CDN."));
+  box(person,.54,.68,.32,vest,0,1.31);
+  for(const x of [-.17,.17]){
+    box(person,.065,.64,.02,0xded7b5,x,1.31,.173);
+    cyl(person,.11,.74,cloth,x,.51,0);
+    box(person,.23,.13,.40,tire,x,.10,.09);
   }
+  box(person,.56,.055,.34,0xded7b5,0,1.2);
+  mesh(person,new T.SphereGeometry(.166,18,12),skin,0,1.81,0);
+  mesh(person,new T.SphereGeometry(.204,22,12,0,Math.PI*2,0,Math.PI/2),0xf8a233,0,1.88,0);
+  cyl(person,.226,.032,0xf8a233,0,1.88,0);
+  bar(person,V(-.33,1.55,0),V(-.37,.99,.13),.083,cloth);
+  bar(person,V(.33,1.55,0),V(.51,1.34,.24),.083,cloth);
+  box(person,.34,.24,.033,charcoal,.54,1.29,.27).rotation.z=-.19;
+  view('#worker',room,rc,(r,s)=>{
+    person.rotation.y=-.3+s.visible*.35;rc.position.set(2.55,1.54,5.2);rc.lookAt(0,1.12,0);
+  });
 
-  function progress(section) {
-    const r=section.getBoundingClientRect();
-    return clamp(-r.top/Math.max(1,r.height-section.firstElementChild.offsetHeight));
+  const end=scene();light(end);
+  const hook=group(end),ec=camera(38);
+  for(const x of [-.24,.24])bar(hook,V(x,1.2,0),V(x,6.8,0),.035,charcoal);
+  box(hook,1.09,.65,.69,charcoal,0,.87);
+  for(let i=0;i<5;i++)box(hook,.10,.51,.045,0xeb9b45,-.38+i*.19,.87,.36).rotation.z=-.31;
+  curve(hook,[[0,.58,0],[0,.17,0],[-.06,-.08,0],[-.04,-.56,0],[.34,-.78,0],[.71,-.55,0],[.69,-.18,0],[.5,-.05,0]],.119,steel);
+  view('#hook',end,ec,(r,s)=>{
+    hook.rotation.set(0,-.38,s.reduced?0:Math.sin(s.time*1.35)*.087);
+    ec.position.set(0,1.2,5.7);ec.lookAt(.18,1.30,0);
+  });
+
+  let heroShown=false;
+  canvas.addEventListener('webglcontextlost',()=>{
+    document.documentElement.classList.remove('has-hero');render=()=>{};
+  },{once:true});
+  return state=>{
+    const dpr=Math.min(window.devicePixelRatio||1,1.4);
+    for(const j of jobs){
+      const r=j.host.getBoundingClientRect();
+      if(r.width<1||r.height<1||r.bottom<=0||r.top>=innerHeight||
+         (j.id==='#portal-city'&&state.portalOpacity<.01))continue;
+      const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+      if(j.display.width!==w||j.display.height!==h){j.display.width=w;j.display.height=h}
+      if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false);
+      if(j.c.isPerspectiveCamera){j.c.aspect=r.width/r.height;j.c.updateProjectionMatrix()}
+      j.update(r,{...state,visible:clamp((innerHeight-r.top)/(innerHeight+r.height))});
+      renderer.clear(true,true,true);renderer.render(j.s,j.c);
+      j.ctx.clearRect(0,0,w,h);j.ctx.drawImage(canvas,0,0,w,h);
+      if(j.id==='#crane'&&!heroShown){heroShown=true;document.documentElement.classList.add('has-hero')}
+    }
+  };
+}
+
+let start=performance.now(),lastDay=0;
+function frame(ms){
+  const haul=progress(section),bp=progress(build);
+  const travel=smooth(haul/.72),distance=travel*48;
+  const overflow=Math.max(0,track.scrollWidth-$('.road').clientWidth+parseFloat(getComputedStyle($('.road')).paddingRight)*2);
+  track.style.transform=`translateX(${-travel*overflow}px)`;
+  $('#distance').textContent=`${distance.toFixed(1).padStart(5,'0')} m · ${haul>.73?'Container access':'Haul in progress'}`;
+  const po=smooth((haul-.77)/.065);
+  portal.style.opacity=po;
+  portal.style.setProperty('--door',smooth((haul-.81)/.10));
+  portal.style.setProperty('--zoom',reduced.matches?1:mix(1,4.5,smooth((haul-.87)/.13)));
+  const day=Math.round(1+639*bp);
+  if(day!==lastDay){
+    lastDay=day;$('#day').textContent=String(day).padStart(3,'0');
+    $('#phase').textContent=day===640?'Handover':day>=420?'Facade':day>=180?'Steel erection':'Foundation';
+    markers.forEach(m=>m.classList.toggle('done',day>=Number(m.dataset.day)));
   }
-  let lastMs=0,lastDay=-1,lastStage=-1,lastA=-1,lastB=-1;
-  function frame(ms) {
-    const dt=lastMs?clamp((ms-lastMs)/1000,0,.05):1/60;
-    lastMs=ms;
-
-    const haulP=progress(haul);
-    const p=clamp(haulP/.76),portal=clamp((haulP-.76)/.24);
-    const trackWidth=track.scrollWidth, viewportWidth=road.clientWidth;
-    const translateX=-p*Math.max(0,trackWidth-viewportWidth);
-    const distance=Math.abs(translateX)*.018;
-    track.style.transform=`translate3d(${translateX}px,0,0)`;
-    meter.style.transform=`scaleX(${p})`;
-    distanceEl.textContent=distance.toFixed(1).padStart(5,"0")+" m";
-    haulState.textContent=portal>0?"Container access":p===1?"Docked":"Haul in progress";
-
-    const br=build.getBoundingClientRect(), vh=build.firstElementChild.offsetHeight;
-    const entry=truck3D?vh*.23:0;
-    const buildP=clamp((-br.top-entry)/Math.max(1,br.height-vh-entry));
-    const black=truck3D?(br.top>0?smooth((portal-.85)/.14):1-smooth(-br.top/entry)):0;
-    blackout.style.opacity=String(black);
-    blackout.style.visibility=black>0?"visible":"hidden";
-
-    const stage=buildP*4,a=Math.floor(stage),b=Math.min(4,a+1),mix=stage-a;
-    if(a!==lastA||b!==lastB){
-      stages.forEach((layer,i)=>{
-        layer.hidden=i!==a&&i!==b;
-        layer.style.opacity=i===a?"1":"0";
-      });
-      lastA=a;lastB=b;
-    }
-    if(b!==a)stages[b].style.opacity=String(mix);
-    const currentStage=Math.round(stage);
-    if(currentStage!==lastStage){
-      stageName.textContent=names[currentStage];
-      lastStage=currentStage;
-    }
-    const day=Math.round(1+buildP*639);
-    if(day!==lastDay){
-      dayEl.textContent=pad(day,3);
-      phaseEls.forEach(el=>{
-        const threshold=Number(el.dataset.day),done=day>=threshold;
-        el.classList.toggle("done",done);
-        const s=el.querySelector("span");
-        s.textContent=`${done?"✓":"○"} Day ${pad(threshold,3)}`;
-        s.setAttribute("aria-label",`Day ${pad(threshold,3)}: ${done?"reached":"not reached"}`);
-      });
-      lastDay=day;
-    }
-
-    if(renderer){
-      try{
-        begin();
-        if(black<.999){
-          crane3D(progress(home),ms/1000);
-          truck3D(distance,portal);
-          tower3D(dt);
-        }
-      }catch(error){stop3D(error);}
-    }
-    requestAnimationFrame(frame);
-  }
-  frame(performance.now());
+  try{render({haul,build:bp,distance,portalOpacity:po,time:(ms-start)/1000,reduced:reduced.matches})}
+  catch(e){console.error('VIGA WebGL:',e);render=()=>{};document.documentElement.classList.remove('has-hero')}
+  requestAnimationFrame(frame);
+}
+frame(performance.now());
 });
 </script>
 </body>
